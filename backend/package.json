@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "main": "src/app.js",
   "scripts": {
+    "dev": "node --env-file-if-exists=../.env src/server.js",
     "test": "jest --coverage"
   },
   "dependencies": {
