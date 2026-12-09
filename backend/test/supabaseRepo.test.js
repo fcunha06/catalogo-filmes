@@ -81,6 +81,14 @@ test('filtro titulo escapa curingas do LIKE', async () => {
   expect(chamadas(client, 0, 'ilike')).toEqual([['ilike', 'titulo', '%50\\%%']]);
 });
 
+test('filtro titulo: * vira _ e vírgula passa intacta', async () => {
+  const { client, repo } = setup([{ data: [], error: null, count: 0 }, { data: [], error: null, count: 0 }]);
+  await repo.list(USER, { ...LIST, filtros: { titulo: 'a*b' } });
+  await repo.list(USER, { ...LIST, filtros: { titulo: 'a,b' } });
+  expect(chamadas(client, 0, 'ilike')).toEqual([['ilike', 'titulo', '%a_b%']]);
+  expect(chamadas(client, 1, 'ilike')).toEqual([['ilike', 'titulo', '%a,b%']]);
+});
+
 test('escapeLike("50%_off\\") → "50\\%\\_off\\\\"', () => {
   expect(escapeLike('50%_off\\')).toBe('50\\%\\_off\\\\');
 });

@@ -3,7 +3,7 @@
 create table public.titulos (
   id            uuid primary key default gen_random_uuid(),
   user_id       uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  titulo        text not null check (char_length(titulo) between 1 and 200),
+  titulo        text not null check (char_length(btrim(titulo)) between 1 and 200),
   tipo          text not null check (tipo in ('filme', 'serie')),
   genero        text not null check (genero in (
                   'acao', 'animacao', 'aventura', 'comedia', 'documentario', 'drama',
@@ -39,6 +39,7 @@ for each row execute function public.titulos_validar();
 alter table public.titulos enable row level security;
 
 revoke all on public.titulos from anon;
+revoke truncate, references, trigger on public.titulos from authenticated;
 
 create policy titulos_select on public.titulos for select to authenticated
   using (user_id = (select auth.uid()));

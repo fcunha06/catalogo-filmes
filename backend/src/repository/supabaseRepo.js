@@ -14,7 +14,8 @@ function falha(error) {
 function aplicarFiltros(q, userId, f) {
   q = q.eq('user_id', userId);
   for (const k of ['tipo', 'genero', 'situacao']) if (f[k]) q = q.eq(k, f[k]);
-  if (f.titulo) q = q.ilike('titulo', `%${escapeLike(f.titulo)}%`);
+  // shortcut: PostgREST trata * como curinga; vira _ (casa 1 caractere qualquer), upgrade se precisar de * literal.
+  if (f.titulo) q = q.ilike('titulo', `%${escapeLike(f.titulo).replaceAll('*', '_')}%`);
   if (f.anoMin) q = q.gte('ano', f.anoMin);
   if (f.anoMax) q = q.lte('ano', f.anoMax);
   return q;

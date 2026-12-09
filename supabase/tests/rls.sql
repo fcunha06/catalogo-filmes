@@ -43,6 +43,17 @@ begin
   end;
 end $$;
 
+-- B insere o próprio registro e não consegue repassá-lo a A (with check do update).
+insert into public.titulos (titulo, tipo, genero, ano, situacao) values ('De B', 'filme', 'outro', 2000, 'assistido');
+do $
+begin
+  begin
+    update public.titulos set user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    raise exception 'B conseguiu mudar user_id para A';
+  exception when insufficient_privilege then null;
+  end;
+end $;
+
 -- anon não tem acesso à tabela.
 set local role anon;
 do $$
@@ -59,7 +70,9 @@ reset role;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}';
 do $$ begin
-  if (select titulo from public.titulos) <> 'Duna' then raise exception 'registro de A foi alterado'; end if;
+  if (select count(*) from public.titulos where titulo = 'Duna') <> 1 or (select count(*) from public.titulos) <> 1 then
+    raise exception 'registro de A sumiu ou foi alterado';
+  end if;
 end $$;
 
 rollback;
