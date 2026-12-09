@@ -17,6 +17,7 @@ export default function Catalogo({ onNovo }) {
     window.history.replaceState(null, '', escreverEstado(estado) || window.location.pathname);
     const req = ++ultimaReq.current;
     setCarregando(true);
+    setErro('');
     listarTitulos(estado)
       .then((r) => { if (req === ultimaReq.current) { setResp(r); setErro(''); } })
       .catch((e) => {
@@ -44,7 +45,10 @@ export default function Catalogo({ onNovo }) {
         <button type="button" onClick={() => alterar({})}>Ir para a primeira página</button>
       </div>
     );
-  } else if (dados.length === 0) corpo = <p>Nenhum título cadastrado</p>;
+  } else if (dados.length === 0) {
+    const filtrado = ['titulo', 'tipo', 'genero', 'situacao', 'anoMin', 'anoMax'].some((k) => estado[k] !== '');
+    corpo = <p>{filtrado ? 'Nenhum título encontrado com esses filtros' : 'Nenhum título cadastrado'}</p>;
+  }
   else {
     corpo = (
       <>

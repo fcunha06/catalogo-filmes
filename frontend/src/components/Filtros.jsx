@@ -16,11 +16,18 @@ function Seletor({ rotulo, valor, opcoes, onChange }) {
 export default function Filtros({ estado, onChange, onLimpar }) {
   const [busca, setBusca] = useState(estado.titulo);
   useEffect(() => setBusca(estado.titulo), [estado.titulo]);
+  const [anoMin, setAnoMin] = useState(estado.anoMin);
+  const [anoMax, setAnoMax] = useState(estado.anoMax);
+  useEffect(() => setAnoMin(estado.anoMin), [estado.anoMin]);
+  useEffect(() => setAnoMax(estado.anoMax), [estado.anoMax]);
+  // Só confirma o ano vazio ou com 4 dígitos, para não buscar a cada tecla.
+  const anoValido = (v) => v === '' || /^\d{4}$/.test(v);
+  const limpar = () => { setBusca(''); setAnoMin(''); setAnoMax(''); onLimpar(); };
   useEffect(() => {
     if (busca === estado.titulo) return undefined;
     const id = setTimeout(() => onChange({ titulo: busca }), 300);
     return () => clearTimeout(id);
-  }, [busca]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [busca, estado.titulo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <form className="filtros" onSubmit={(e) => e.preventDefault()}>
@@ -33,13 +40,13 @@ export default function Filtros({ estado, onChange, onLimpar }) {
       <Seletor rotulo="Situação" valor={estado.situacao} opcoes={SITUACOES} onChange={(situacao) => onChange({ situacao })} />
       <label>
         Ano de
-        <input type="number" value={estado.anoMin} onChange={(e) => onChange({ anoMin: e.target.value })} />
+        <input type="number" value={anoMin} onChange={(e) => { setAnoMin(e.target.value); if (anoValido(e.target.value)) onChange({ anoMin: e.target.value }); }} />
       </label>
       <label>
         Ano até
-        <input type="number" value={estado.anoMax} onChange={(e) => onChange({ anoMax: e.target.value })} />
+        <input type="number" value={anoMax} onChange={(e) => { setAnoMax(e.target.value); if (anoValido(e.target.value)) onChange({ anoMax: e.target.value }); }} />
       </label>
-      <button type="button" onClick={onLimpar}>Limpar filtros</button>
+      <button type="button" onClick={limpar}>Limpar filtros</button>
     </form>
   );
 }

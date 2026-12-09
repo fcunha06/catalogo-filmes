@@ -1,5 +1,5 @@
 import { test, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, within, waitFor, act } from '@testing-library/react';
+import { render, screen, within, waitFor, act, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 vi.mock('../supabaseClient', () => ({ supabase: { auth: { signOut: vi.fn() } } }));
@@ -55,11 +55,15 @@ test('busca por título com debounce de 300 ms', async () => {
   expect(listarTitulos.mock.calls.length).toBe(n + 1);
 });
 
-test('anos e limpar filtros', async () => {
+test('ano só é enviado com 4 dígitos (ou vazio) e limpar filtros', async () => {
   render(<Catalogo />);
   await screen.findByText('Matrix');
-  await userEvent.type(screen.getByLabelText('Ano de'), '1990');
+  const n = listarTitulos.mock.calls.length;
+  await userEvent.type(screen.getByLabelText('Ano de'), '199');
+  expect(listarTitulos.mock.calls.length).toBe(n);
+  fireEvent.change(screen.getByLabelText('Ano de'), { target: { value: '1990' } });
   await waitFor(() => expect(ultima().anoMin).toBe('1990'));
+  expect(listarTitulos.mock.calls.length).toBe(n + 1);
   await userEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }));
   await waitFor(() => expect(ultima().anoMin).toBe(''));
   expect(screen.getByLabelText('Ano de')).toHaveValue(null);
@@ -149,4 +153,47 @@ test('"Novo título" chama onNovo e Sair chama signOut', async () => {
   expect(onNovo).toHaveBeenCalled();
   await userEvent.click(screen.getByRole('button', { name: 'Sair' }));
   expect(supabase.auth.signOut).toHaveBeenCalled();
+});
+
+test('Limpar filtros limpa a busca local e cancela o debounce pendente', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  render(<Catalogo />);
+  await screen.findByText('Matrix');
+  await user.type(screen.getByLabelText('Buscar por título'), 'ab');
+  await user.click(screen.getByRole('button', { name: 'Limpar filtros' }));
+  expect(screen.getByLabelText('Buscar por título')).toHaveValue('');
+  const n = listarTitulos.mock.calls.length;
+  await act(async () => { vi.advanceTimersByTime(500); });
+  expect(listarTitulos.mock.calls.length).toBe(n);
+  expect(ultima().titulo).toBe('');
+});
+
+test('total 0 com filtro ativo → "Nenhum título encontrado com esses filtros"', async () => {
+  window.history.replaceState(null, '', '/?genero=drama');
+  listarTitulos.mockResolvedValue(resp([], { total: 0, totalPaginas: 0 }));
+  render(<Catalogo />);
+  expect(await screen.findByText('Nenhum título encontrado com esses filtros')).toBeInTheDocument();
+});
+
+test('ordenar e limpar filtros voltam à página 1', async () => {
+  window.history.replaceState(null, '', '/?pagina=3&genero=drama');
+  listarTitulos.mockResolvedValue(resp([t()], { pagina: 3, total: 25, totalPaginas: 3 }));
+  render(<Catalogo />);
+  await screen.findByText('Página 3 de 3');
+  await userEvent.click(within(screen.getByRole('columnheader', { name: /Título/ })).getByRole('button'));
+  await waitFor(() => expect(ultima()).toMatchObject({ ordenarPor: 'titulo', pagina: 1 }));
+  await userEvent.click(screen.getByRole('button', { name: 'Próxima' }));
+  await waitFor(() => expect(ultima().pagina).toBe(2));
+  await userEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }));
+  await waitFor(() => expect(ultima()).toMatchObject({ genero: '', pagina: 1 }));
+});
+
+test('erro some quando nova busca começa', async () => {
+  listarTitulos.mockRejectedValueOnce(new ApiError(500, 'Erro interno'));
+  render(<Catalogo />);
+  await screen.findByRole('alert');
+  listarTitulos.mockReturnValue(new Promise(() => {}));
+  await userEvent.selectOptions(screen.getByLabelText('Tipo'), 'filme');
+  await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
 });
