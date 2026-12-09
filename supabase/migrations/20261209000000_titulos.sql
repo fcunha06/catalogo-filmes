@@ -40,6 +40,8 @@ alter table public.titulos enable row level security;
 
 revoke all on public.titulos from anon;
 revoke truncate, references, trigger on public.titulos from authenticated;
+-- Projeto criado sem "Grant API access to new tables automatically": concede explicitamente (RLS ainda filtra por dono).
+grant select, insert, update, delete on public.titulos to authenticated;
 
 create policy titulos_select on public.titulos for select to authenticated
   using (user_id = (select auth.uid()));
