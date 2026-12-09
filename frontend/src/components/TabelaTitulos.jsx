@@ -13,6 +13,7 @@ function Estrelas({ n }) {
 export default function TabelaTitulos({ dados, ordenarPor, ordem, onOrdenar, onEditar, onExcluir }) {
   const sort = (campo) => (ordenarPor !== campo ? 'none' : ordem === 'asc' ? 'ascending' : 'descending');
   return (
+    <div className="tabela-rolagem" role="region" aria-label="Títulos" tabIndex={0}>
     <table>
       <thead>
         <tr>
@@ -45,5 +46,6 @@ export default function TabelaTitulos({ dados, ordenarPor, ordem, onOrdenar, onE
         ))}
       </tbody>
     </table>
+    </div>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { TIPOS, GENEROS, SITUACOES, ROTULOS } from '../dominio';
 
 const ANO_MIN = 1888;
+const CAMPOS = ['titulo', 'tipo', 'genero', 'ano', 'avaliacao', 'situacao'];
 
 function validar({ titulo, ano }) {
   const e = {};
@@ -57,7 +58,7 @@ export default function FormTitulo({ inicial, onSalvar, onCancelar }) {
       });
     } catch (err) {
       const campos = {};
-      for (const c of err.campos ?? []) campos[c.campo] ??= c.mensagem;
+      for (const c of err.campos ?? []) if (CAMPOS.includes(c.campo)) campos[c.campo] ??= c.mensagem;
       setErros(campos);
       if (!Object.keys(campos).length) setErroGeral(err.mensagem || 'Erro inesperado');
     }
@@ -66,7 +67,7 @@ export default function FormTitulo({ inicial, onSalvar, onCancelar }) {
 
   const opcoes = (lista) => lista.map((o) => <option key={o} value={o}>{ROTULOS[o]}</option>);
   return (
-    <dialog ref={ref} aria-labelledby="form-titulo-h" onCancel={(e) => { e.preventDefault(); onCancelar(); }}>
+    <dialog ref={ref} aria-labelledby="form-titulo-h" onCancel={(e) => { e.preventDefault(); if (!pendente) onCancelar(); }}>
       <form onSubmit={enviar} noValidate>
         <h2 id="form-titulo-h">{inicial ? 'Editar título' : 'Novo título'}</h2>
         <Campo id="f-titulo" rotulo="Título" erro={erros.titulo}>
@@ -98,7 +99,7 @@ export default function FormTitulo({ inicial, onSalvar, onCancelar }) {
         </Campo>
         {erroGeral && <p role="alert" className="erro">{erroGeral}</p>}
         <div className="acoes-form">
-          <button type="button" className="secundario" onClick={onCancelar}>Cancelar</button>
+          <button type="button" className="secundario" disabled={pendente} onClick={onCancelar}>Cancelar</button>
           <button type="submit" disabled={pendente}>Salvar</button>
         </div>
       </form>

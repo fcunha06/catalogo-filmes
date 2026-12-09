@@ -14,7 +14,6 @@ const ultima = () => listarTitulos.mock.calls.at(-1)[0];
 
 beforeEach(() => {
   criarTitulo.mockReset(); atualizarTitulo.mockReset(); excluirTitulo.mockReset();
-  criarTitulo.mockReset(); atualizarTitulo.mockReset(); excluirTitulo.mockReset();
   window.history.replaceState(null, '', '/');
   listarTitulos.mockReset();
   listarTitulos.mockResolvedValue(resp([t(), t({ id: '2', titulo: 'Sem nota', avaliacao: null, tipo: 'serie', situacao: 'nao_assistido' })]));
@@ -169,6 +168,7 @@ test('após salvar, lista recarrega e mostra o título novo; foco volta ao botã
   await preencherENovo('Duna');
   expect(criarTitulo).toHaveBeenCalledWith(expect.objectContaining({ titulo: 'Duna', ano: 2021 }));
   expect(await screen.findByText('Duna')).toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByText('Carregando…')).not.toBeInTheDocument());
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Novo título' })).toHaveFocus();
 });
@@ -196,7 +196,8 @@ test('editar preenche valores e chama atualizarTitulo(id, dados)', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
   await waitFor(() => expect(atualizarTitulo).toHaveBeenCalledWith('1', { titulo: 'Matrix 2', tipo: 'filme', genero: 'ficcao_cientifica', ano: 1999, avaliacao: 4, situacao: 'assistido' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-  expect(botao).toHaveFocus();
+  await waitFor(() => expect(screen.queryByText('Carregando…')).not.toBeInTheDocument());
+  expect(screen.getByRole('button', { name: 'Editar Matrix' })).toHaveFocus();
 });
 
 test('excluir: cancelar na confirmação não chama; confirmar chama e recarrega', async () => {
@@ -212,6 +213,8 @@ test('excluir: cancelar na confirmação não chama; confirmar chama e recarrega
   await userEvent.click(screen.getByRole('button', { name: 'Excluir Matrix' }));
   expect(excluirTitulo).toHaveBeenCalledWith('1');
   await waitFor(() => expect(listarTitulos.mock.calls.length).toBe(n + 1));
+  await waitFor(() => expect(screen.queryByText('Carregando…')).not.toBeInTheDocument());
+  expect(screen.getByRole('button', { name: 'Novo título' })).toHaveFocus();
   confirmar.mockRestore();
 });
 
@@ -279,4 +282,46 @@ test('erro some quando nova busca começa', async () => {
   listarTitulos.mockReturnValue(new Promise(() => {}));
   await userEvent.selectOptions(screen.getByLabelText('Tipo'), 'filme');
   await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+});
+
+test('recarregar mantém a tabela montada com status "Carregando…"', async () => {
+  render(<Catalogo />);
+  await screen.findByText('Matrix');
+  let fim;
+  listarTitulos.mockReturnValue(new Promise((r) => { fim = r; }));
+  await userEvent.selectOptions(screen.getByLabelText('Gênero'), 'drama');
+  expect(await screen.findByRole('status')).toHaveTextContent('Carregando…');
+  expect(screen.getByText('Matrix')).toBeInTheDocument();
+  await act(async () => { fim(resp([t({ id: '9', titulo: 'Interestelar' })])); });
+  expect(await screen.findByText('Interestelar')).toBeInTheDocument();
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+});
+
+test('tabela fica numa região rolável acessível', async () => {
+  render(<Catalogo />);
+  await screen.findByText('Matrix');
+  const regiao = screen.getByRole('region', { name: 'Títulos' });
+  expect(regiao).toHaveAttribute('tabindex', '0');
+  expect(within(regiao).getByRole('table')).toBeInTheDocument();
+});
+
+test('Esc (evento cancel) fecha o diálogo e devolve o foco', async () => {
+  render(<Catalogo />);
+  await screen.findByText('Matrix');
+  await userEvent.click(screen.getByRole('button', { name: 'Novo título' }));
+  fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Novo título' })).toHaveFocus();
+});
+
+test('clique duplo em Excluir não envia duas exclusões', async () => {
+  const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
+  excluirTitulo.mockReturnValue(new Promise(() => {}));
+  render(<Catalogo />);
+  await screen.findByText('Matrix');
+  const b = screen.getByRole('button', { name: 'Excluir Matrix' });
+  await userEvent.click(b);
+  await userEvent.click(b);
+  expect(excluirTitulo).toHaveBeenCalledTimes(1);
+  confirmar.mockRestore();
 });

@@ -16,6 +16,8 @@ export default function Catalogo() {
   const [dialogo, setDialogo] = useState(null); // { titulo } — titulo null = novo
   const [erroAcao, setErroAcao] = useState('');
   const origem = useRef(null);
+  const novoRef = useRef(null);
+  const excluindo = useRef(false);
   const ultimaReq = useRef(0);
 
   useEffect(() => {
@@ -54,19 +56,20 @@ export default function Catalogo() {
   };
 
   const excluir = async (t) => {
-    if (!window.confirm(`Excluir "${t.titulo}"?`)) return;
+    if (excluindo.current || !window.confirm(`Excluir "${t.titulo}"?`)) return;
+    excluindo.current = true;
     setErroAcao('');
     try {
       await excluirTitulo(t.id);
-    } catch (e) { setErroAcao(falhou(e).mensagem || 'Erro inesperado'); return; }
+    } catch (e) { setErroAcao(falhou(e).mensagem || 'Erro inesperado'); return; } finally { excluindo.current = false; }
+    novoRef.current?.focus(); // a linha some: o foco vai para um ponto estável
     if (dados.length === 1 && estado.pagina > 1) setEstado((e) => ({ ...e, pagina: e.pagina - 1 }));
     else recarregar();
   };
 
   const dados = resp?.dados ?? [];
   let corpo;
-  if (carregando) corpo = <p>Carregando…</p>;
-  else if (erro) corpo = null;
+  if (erro || !resp) corpo = null;
   else if (dados.length === 0 && resp?.total > 0) {
     corpo = (
       <div>
@@ -93,7 +96,7 @@ export default function Catalogo() {
       <header className="topo">
         <h1>Meu catálogo</h1>
         <div className="topo-acoes">
-          <button type="button" onClick={() => abrir(null)}>Novo título</button>
+          <button type="button" ref={novoRef} onClick={() => abrir(null)}>Novo título</button>
           <button type="button" className="secundario" onClick={() => supabase.auth.signOut()}>Sair</button>
         </div>
       </header>
@@ -101,6 +104,7 @@ export default function Catalogo() {
       {erro && <p role="alert" className="erro">{erro}</p>}
       {erroAcao && <p role="alert" className="erro">{erroAcao}</p>}
       {!erro && !carregando && resp && <p>{resp.total} {resp.total === 1 ? 'título' : 'títulos'}</p>}
+      {carregando && <p role="status">Carregando…</p>}
       {corpo}
       {dialogo && <FormTitulo inicial={dialogo.titulo ?? undefined} onSalvar={salvar} onCancelar={fechar} />}
     </main>

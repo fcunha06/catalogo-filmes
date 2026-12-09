@@ -5,7 +5,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--fundo); color: var(--texto); line-height: 1.5; }
 h1 { margin: 0; font-size: 1.5rem; }
-:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+:focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
 
 /* Botões */
 button { font: inherit; cursor: pointer; padding: 8px 14px; border: 1px solid var(--primaria); border-radius: 6px; background: var(--primaria); color: #fff; }
@@ -32,7 +32,7 @@ input[aria-invalid='true'], select[aria-invalid='true'] { border-color: var(--pe
 .topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--borda); }
 .topo-acoes { display: flex; gap: 8px; }
 .filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; padding: 16px; margin-bottom: 16px; background: var(--superficie); border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
-.tabela-rolagem, main > table { display: block; overflow-x: auto; }
+.tabela-rolagem { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; background: var(--superficie); border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
 th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--borda); white-space: nowrap; }
 th { background: #e5e7eb; font-size: .875rem; }

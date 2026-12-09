@@ -1,5 +1,5 @@
 import { test, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError } from '../api';
 import FormTitulo from './FormTitulo';
@@ -68,4 +68,24 @@ test('outro erro → role="alert" no diálogo; Cancelar chama onCancelar', async
   expect(await screen.findByRole('alert')).toHaveTextContent('Erro interno');
   await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
   expect(onCancelar).toHaveBeenCalled();
+});
+
+test('campo do servidor sem campo no formulário cai no alerta geral', async () => {
+  const { onSalvar } = montar();
+  onSalvar.mockRejectedValue(new ApiError(400, 'Dados inválidos', [{ campo: 'user_id', mensagem: 'Campo não permitido' }]));
+  await userEvent.type(screen.getByLabelText('Título'), 'Duna');
+  await userEvent.type(screen.getByLabelText('Ano'), '2021');
+  await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Dados inválidos');
+});
+
+test('enquanto salva, Cancelar fica desabilitado e Esc é ignorado', async () => {
+  const { onSalvar, onCancelar } = montar();
+  onSalvar.mockReturnValue(new Promise(() => {}));
+  await userEvent.type(screen.getByLabelText('Título'), 'Duna');
+  await userEvent.type(screen.getByLabelText('Ano'), '2021');
+  await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+  expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
+  fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
+  expect(onCancelar).not.toHaveBeenCalled();
 });
