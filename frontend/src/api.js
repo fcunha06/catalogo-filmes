@@ -12,7 +12,9 @@ export class ApiError extends Error {
 
 async function requisitar(caminho, { metodo = 'GET', corpo } = {}) {
   const { data } = await supabase.auth.getSession();
-  const headers = { Authorization: `Bearer ${data?.session?.access_token ?? ''}` };
+  const token = data?.session?.access_token;
+  if (!token) throw new ApiError(401, 'Sessão expirada. Entre novamente.');
+  const headers = { Authorization: `Bearer ${token}` };
   const init = { method: metodo, headers };
   if (corpo !== undefined) {
     headers['Content-Type'] = 'application/json';
@@ -26,7 +28,7 @@ async function requisitar(caminho, { metodo = 'GET', corpo } = {}) {
   }
   if (resp.status === 204) return undefined;
   const json = await resp.json().catch(() => ({}));
-  if (!resp.ok) throw new ApiError(resp.status, json.erro || 'Erro inesperado', json.campos || []);
+  if (!resp.ok) throw new ApiError(resp.status, json?.erro || 'Erro inesperado', json?.campos || []);
   return json;
 }
 

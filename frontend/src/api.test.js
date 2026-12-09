@@ -3,6 +3,7 @@ import { describe, test, expect, vi, beforeEach } from 'vitest';
 vi.mock('./supabaseClient', () => ({
   supabase: { auth: { getSession: vi.fn().mockResolvedValue({ data: { session: { access_token: 'tok123' } } }) } },
 }));
+import { supabase } from './supabaseClient';
 import { listarTitulos, excluirTitulo, criarTitulo, ApiError } from './api';
 
 const resp = (status, corpo) => ({ ok: status < 400, status, json: async () => corpo });
@@ -46,5 +47,14 @@ describe('api', () => {
     const e = await listarTitulos().catch((x) => x);
     expect(e.status).toBe(0);
     expect(e.mensagem).toBe('Falha de conexão');
+  });
+
+  test('sem sessão lança ApiError 401 sem chamar fetch', async () => {
+    supabase.auth.getSession.mockResolvedValueOnce({ data: { session: null } });
+    const e = await listarTitulos().catch((x) => x);
+    expect(e).toBeInstanceOf(ApiError);
+    expect(e.status).toBe(401);
+    expect(e.mensagem).toBe('Sessão expirada. Entre novamente.');
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

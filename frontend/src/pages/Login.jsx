@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { supabase } from '../supabaseClient';
 
-function traduzir(error) {
+function traduzir(error, criando) {
+  if (criando) return 'Não foi possível criar a conta. Tente novamente.';
   return error.message === 'Invalid login credentials'
     ? 'E-mail ou senha inválidos'
     : 'Não foi possível entrar. Tente novamente.';
@@ -25,10 +26,10 @@ export default function Login() {
       const { data, error } = criando
         ? await supabase.auth.signUp(cred)
         : await supabase.auth.signInWithPassword(cred);
-      if (error) setErro(traduzir(error));
+      if (error) setErro(traduzir(error, criando));
       else if (criando && !data?.session) setAviso('Conta criada. Confirme seu e-mail para entrar.');
     } catch {
-      setErro('Não foi possível entrar. Tente novamente.');
+      setErro(traduzir({}, criando));
     } finally {
       setPendente(false);
     }
