@@ -1,0 +1,6 @@
+{
+  "name": "catalogo-filmes",
+  "private": true,
+  "workspaces": ["backend"],
+  "engines": { "node": ">=22" }
+}
