@@ -1,15 +1,10 @@
 const { createClient } = require('@supabase/supabase-js');
 const { createApp } = require('../backend/src/app');
 const { makeSupabaseRepo } = require('../backend/src/repository/supabaseRepo');
+const { makeHealthCheck } = require('../backend/src/health');
 const { makeVerifyToken } = require('../backend/src/auth/supabaseAuth');
 
 const OBRIGATORIAS = ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'CORS_ORIGIN'];
-
-// select leve com a anon key: RLS devolve vazio, mas acorda o banco.
-const healthPadrao = (url, anonKey) => async () => {
-  const { error } = await createClient(url, anonKey).from('titulos').select('id').limit(1);
-  if (error) throw error;
-};
 
 function buildApp(env = process.env, healthCheck) {
   for (const nome of OBRIGATORIAS) {
@@ -21,7 +16,7 @@ function buildApp(env = process.env, healthCheck) {
     makeRepo: makeSupabaseRepo({ url, anonKey }),
     verifyToken: makeVerifyToken({ url, anonKey }),
     corsOrigin: env.CORS_ORIGIN,
-    healthCheck: healthCheck || healthPadrao(url, anonKey),
+    healthCheck: healthCheck || makeHealthCheck({ url, anonKey, createClient }),
   });
 }
 
