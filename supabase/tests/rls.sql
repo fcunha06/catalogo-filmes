@@ -45,14 +45,14 @@ end $$;
 
 -- B insere o próprio registro e não consegue repassá-lo a A (with check do update).
 insert into public.titulos (titulo, tipo, genero, ano, situacao) values ('De B', 'filme', 'outro', 2000, 'assistido');
-do $
+do $$
 begin
   begin
     update public.titulos set user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
     raise exception 'B conseguiu mudar user_id para A';
   exception when insufficient_privilege then null;
   end;
-end $;
+end $$;
 
 -- anon não tem acesso à tabela.
 set local role anon;
