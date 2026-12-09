@@ -10,7 +10,7 @@ function Estrelas({ n }) {
   return <span aria-label={`${n} de 5`}>{'★'.repeat(n)}{'☆'.repeat(5 - n)}</span>;
 }
 
-export default function TabelaTitulos({ dados, ordenarPor, ordem, onOrdenar }) {
+export default function TabelaTitulos({ dados, ordenarPor, ordem, onOrdenar, onEditar, onExcluir }) {
   const sort = (campo) => (ordenarPor !== campo ? 'none' : ordem === 'asc' ? 'ascending' : 'descending');
   return (
     <table>
@@ -25,6 +25,7 @@ export default function TabelaTitulos({ dados, ordenarPor, ordem, onOrdenar }) {
               ) : nome}
             </th>
           ))}
+          <th scope="col">Ações</th>
         </tr>
       </thead>
       <tbody>
@@ -36,6 +37,10 @@ export default function TabelaTitulos({ dados, ordenarPor, ordem, onOrdenar }) {
             <td>{t.ano}</td>
             <td><Estrelas n={t.avaliacao} /></td>
             <td>{ROTULOS[t.situacao]}</td>
+            <td className="acoes">
+              <button type="button" className="secundario" aria-label={`Editar ${t.titulo}`} onClick={() => onEditar(t)}>Editar</button>
+              <button type="button" className="perigo" aria-label={`Excluir ${t.titulo}`} onClick={() => onExcluir(t)}>Excluir</button>
+            </td>
           </tr>
         ))}
       </tbody>

@@ -3,9 +3,9 @@ import { render, screen, within, waitFor, act, fireEvent } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 
 vi.mock('../supabaseClient', () => ({ supabase: { auth: { signOut: vi.fn() } } }));
-vi.mock('../api', async (orig) => ({ ...(await orig()), listarTitulos: vi.fn() }));
+vi.mock('../api', async (orig) => ({ ...(await orig()), listarTitulos: vi.fn(), criarTitulo: vi.fn(), atualizarTitulo: vi.fn(), excluirTitulo: vi.fn() }));
 import { supabase } from '../supabaseClient';
-import { listarTitulos, ApiError } from '../api';
+import { listarTitulos, criarTitulo, atualizarTitulo, excluirTitulo, ApiError } from '../api';
 import Catalogo from './Catalogo';
 
 const t = (o = {}) => ({ id: '1', titulo: 'Matrix', tipo: 'filme', genero: 'ficcao_cientifica', ano: 1999, avaliacao: 4, situacao: 'assistido', ...o });
@@ -13,6 +13,8 @@ const resp = (dados, o = {}) => ({ dados, pagina: 1, tamanho: 10, total: dados.l
 const ultima = () => listarTitulos.mock.calls.at(-1)[0];
 
 beforeEach(() => {
+  criarTitulo.mockReset(); atualizarTitulo.mockReset(); excluirTitulo.mockReset();
+  criarTitulo.mockReset(); atualizarTitulo.mockReset(); excluirTitulo.mockReset();
   window.history.replaceState(null, '', '/');
   listarTitulos.mockReset();
   listarTitulos.mockResolvedValue(resp([t(), t({ id: '2', titulo: 'Sem nota', avaliacao: null, tipo: 'serie', situacao: 'nao_assistido' })]));
@@ -145,14 +147,95 @@ test('ignora resposta fora de ordem', async () => {
   expect(screen.queryByText('Velho')).not.toBeInTheDocument();
 });
 
-test('"Novo título" chama onNovo e Sair chama signOut', async () => {
-  const onNovo = vi.fn();
-  render(<Catalogo onNovo={onNovo} />);
+test('Sair chama signOut', async () => {
+  render(<Catalogo />);
   await screen.findByText('Matrix');
-  await userEvent.click(screen.getByRole('button', { name: 'Novo título' }));
-  expect(onNovo).toHaveBeenCalled();
   await userEvent.click(screen.getByRole('button', { name: 'Sair' }));
   expect(supabase.auth.signOut).toHaveBeenCalled();
+});
+
+async function preencherENovo(titulo) {
+  await userEvent.click(screen.getByRole('button', { name: 'Novo título' }));
+  await userEvent.type(screen.getByLabelText('Título'), titulo);
+  await userEvent.type(screen.getByLabelText('Ano'), '2021');
+  await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+}
+
+test('após salvar, lista recarrega e mostra o título novo; foco volta ao botão', async () => {
+  render(<Catalogo />);
+  await screen.findByText('Matrix');
+  criarTitulo.mockResolvedValue({});
+  listarTitulos.mockResolvedValue(resp([t(), t({ id: '3', titulo: 'Duna' })]));
+  await preencherENovo('Duna');
+  expect(criarTitulo).toHaveBeenCalledWith(expect.objectContaining({ titulo: 'Duna', ano: 2021 }));
+  expect(await screen.findByText('Duna')).toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Novo título' })).toHaveFocus();
+});
+
+test('Cancelar fecha o diálogo e devolve o foco', async () => {
+  render(<Catalogo />);
+  await screen.findByText('Matrix');
+  await userEvent.click(screen.getByRole('button', { name: 'Novo título' }));
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Novo título' })).toHaveFocus();
+  expect(criarTitulo).not.toHaveBeenCalled();
+});
+
+test('editar preenche valores e chama atualizarTitulo(id, dados)', async () => {
+  render(<Catalogo />);
+  await screen.findByText('Matrix');
+  atualizarTitulo.mockResolvedValue({});
+  const botao = screen.getByRole('button', { name: 'Editar Matrix' });
+  await userEvent.click(botao);
+  expect(screen.getByLabelText('Título')).toHaveValue('Matrix');
+  await userEvent.clear(screen.getByLabelText('Título'));
+  await userEvent.type(screen.getByLabelText('Título'), 'Matrix 2');
+  await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+  await waitFor(() => expect(atualizarTitulo).toHaveBeenCalledWith('1', { titulo: 'Matrix 2', tipo: 'filme', genero: 'ficcao_cientifica', ano: 1999, avaliacao: 4, situacao: 'assistido' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  expect(botao).toHaveFocus();
+});
+
+test('excluir: cancelar na confirmação não chama; confirmar chama e recarrega', async () => {
+  const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  render(<Catalogo />);
+  await screen.findByText('Matrix');
+  await userEvent.click(screen.getByRole('button', { name: 'Excluir Matrix' }));
+  expect(confirmar).toHaveBeenCalledWith('Excluir "Matrix"?');
+  expect(excluirTitulo).not.toHaveBeenCalled();
+  confirmar.mockReturnValue(true);
+  excluirTitulo.mockResolvedValue(undefined);
+  const n = listarTitulos.mock.calls.length;
+  await userEvent.click(screen.getByRole('button', { name: 'Excluir Matrix' }));
+  expect(excluirTitulo).toHaveBeenCalledWith('1');
+  await waitFor(() => expect(listarTitulos.mock.calls.length).toBe(n + 1));
+  confirmar.mockRestore();
+});
+
+test('excluir o único item da página 2 volta para a página 1', async () => {
+  window.history.replaceState(null, '', '/?pagina=2');
+  listarTitulos.mockResolvedValue(resp([t()], { pagina: 2, total: 11, totalPaginas: 2 }));
+  const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
+  excluirTitulo.mockResolvedValue(undefined);
+  render(<Catalogo />);
+  await screen.findByText('Matrix');
+  await userEvent.click(screen.getByRole('button', { name: 'Excluir Matrix' }));
+  await waitFor(() => expect(ultima().pagina).toBe(1));
+  confirmar.mockRestore();
+});
+
+test('falha ao excluir mostra alerta e mantém a tabela', async () => {
+  const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
+  excluirTitulo.mockRejectedValue(new ApiError(404, 'Título não encontrado'));
+  render(<Catalogo />);
+  await screen.findByText('Matrix');
+  await userEvent.click(screen.getByRole('button', { name: 'Excluir Matrix' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Título não encontrado');
+  expect(screen.getByText('Matrix')).toBeInTheDocument();
+  confirmar.mockRestore();
 });
 
 test('Limpar filtros limpa a busca local e cancela o debounce pendente', async () => {
