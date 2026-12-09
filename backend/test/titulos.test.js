@@ -80,10 +80,13 @@ test('POST válido → 201 com id; POST inválido → 400 com campos', async () 
 });
 
 test('POST com user_id:"u-b" pelo usuário A → título pertence a A', async () => {
-  const { app } = setup();
+  const repo = fakeRepo();
+  const create = jest.spyOn(repo, 'create');
+  const { app } = setup(repo);
   const res = await criar(app, A, { ...valido(), user_id: 'u-b', id: 'x' });
   expect(res.status).toBe(201);
   expect(res.body.id).not.toBe('x');
+  expect(create).toHaveBeenCalledWith('u-a', expect.not.objectContaining({ user_id: expect.anything() }));
   expect((await request(app).get('/api/titulos').set(A)).body.total).toBe(1);
   expect((await request(app).get('/api/titulos').set(B)).body.total).toBe(0);
 });
@@ -102,13 +105,13 @@ test('GET/PUT/DELETE de título do usuário B pelo A → 404', async () => {
 
 test('GET /api/titulos/nao-e-uuid → 404 (repo não é chamado)', async () => {
   const repo = fakeRepo();
-  const spy = jest.spyOn(repo, 'get');
+  const spies = ['get', 'update', 'remove'].map((m) => jest.spyOn(repo, m));
   const { app } = setup(repo);
   for (const m of ['get', 'put', 'delete']) {
     const res = await request(app)[m]('/api/titulos/nao-e-uuid').set(A).send(valido());
     expect(res.status).toBe(404);
   }
-  expect(spy).not.toHaveBeenCalled();
+  spies.forEach((spy) => expect(spy).not.toHaveBeenCalled());
 });
 
 test('PUT válido → 200 com dados novos; PUT inválido → 400; DELETE → 204 e GET seguinte → 404', async () => {
