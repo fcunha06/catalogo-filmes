@@ -1,0 +1,3 @@
+# Falso positivo: sonar.projectKey é identificador público do projeto no SonarCloud, não segredo.
+3a0627596026a82c3ff35911f401d40646613e80:sonar-project.properties:generic-api-key:1
+sonar-project.properties:generic-api-key:1
