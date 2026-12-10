@@ -29,9 +29,10 @@ Projeto novo (a `main` só tinha o commit inicial).
 | QSS – relatório SonarQube | SonarCloud: Quality Gate Passed, notas A, 0 bugs/vulnerabilidades/hotspots/code smells, 97,4% de cobertura (slide 7) |
 
 ## Como foi testado
-- **Automatizados:** backend 75 testes (Jest + supertest, cobertura 97,4%), front 56 testes (Vitest + Testing Library); build do front. Todos verdes no CI (último run `5bb3359`/`c84b8ec`).
+- **Automatizados:** backend 75 testes (Jest + supertest, cobertura 97,4%), front 56 testes (Vitest + Testing Library); build do front. Todos verdes no CI do PR #1 (`efbe573`), inclusive SonarCloud.
 - **RLS no banco real:** `supabase/tests/rls.sql` rodado no projeto Supabase — "RLS OK" (dois usuários, cada um só vê/altera o seu; rollback no fim). Conferidos `pg_policies` (4 políticas) e grants (`anon` sem nada).
 - **Produção (smoke):** login, 13→14 títulos, paginação, filtros, ordenação, edição, cadastro, mensagem de erro de filtro, `/api/health` 200, `/api/titulos` sem login 401.
+- **Pós-merge (`122e8bc`, PR #1):** produção publicada pela `main`; `/` 200, `/api/health` 200, `/api/titulos` sem login 401, `X-Frame-Options: DENY` e `frame-ancestors 'none'` ativos; login com senha (PKCE) feito pelo usuário e catálogo carregou os 14 títulos.
 - **Cabeçalhos de segurança:** conferidos na prévia `8d9ea6c` (X-Frame-Options DENY, CSP frame-ancestors 'none', nosniff, Referrer-Policy).
 
 ## Segurança
@@ -68,7 +69,6 @@ Projeto novo (a `main` só tinha o commit inicial).
 
 ## NÃO verificado / pendências
 - **Exclusão confirmada em navegador real:** o navegador do app responde "Cancelar" a `confirm()`; só o caminho de cancelar foi testado ao vivo. A exclusão em si está coberta por testes automatizados e será mostrada no vídeo (faça no seu navegador).
-- **Login após o merge:** `flowType: 'pkce'`/`detectSessionInUrl: false` só foram verificados por teste e na tela de login da prévia; entrar com senha em produção após o merge não foi testado (não digito senhas). Teste ao gravar.
 - **Auditoria parcial:** perfil quick; 2 áreas adiadas (ciclo de vida de conta/sessão do Supabase Auth; custo de requisições sem login). Nada de código do alvo foi executado pela auditoria (sem sandbox no Windows). A auditoria não foi re-rodada após `8d9ea6c`/`5bb3359`; as correções foram verificadas por teste e por cabeçalhos na prévia.
 - **Hardening sugerido (não feito):** fixar actions por SHA e limitar `SONAR_TOKEN` ao passo do Sonar; grant de UPDATE por coluna (hoje o dono pode mudar `criado_em` dos próprios títulos via PostgREST direto); limite de `pagina` e de tamanho de `titulo` no servidor; CSP completa no site.
 - **Configurações do responsável:** conferir no GitHub "Send secrets to workflows from fork pull requests" desligado; conferir Site URL/Redirect URLs do Supabase Auth (não usados hoje, pois a confirmação de e-mail está desligada).
