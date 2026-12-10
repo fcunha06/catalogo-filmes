@@ -19,7 +19,7 @@ Projeto novo (a `main` só tinha o commit inicial).
 - **API (Express 5, Vercel Function):** `GET/POST /api/titulos`, `GET/PUT/DELETE /api/titulos/:id`, `GET /api/health`. JWT do Supabase obrigatório; cliente supabase-js por requisição com a anon key + JWT do usuário (RLS aplica); validação zod; helmet; CORS fixo.
 - **Front (React + Vite):** login/cadastro, listagem com paginação, filtros (título, tipo, gênero, situação, ano de/até) e ordenação por coluna, estado na URL, formulário de inclusão/edição, exclusão com confirmação.
 - **CI:** GitHub Actions (testes, build, SonarCloud) e keep-alive do Supabase até 31/12/2026.
-- **Documentação:** contrato da API, README, slides com prints e roteiro de gravação.
+- **Documentação:** contrato da API, README, slides com prints e roteiro de apresentação.
 
 ## Requisitos do trabalho
 | Requisito | Onde |
@@ -52,7 +52,7 @@ Projeto novo (a `main` só tinha o commit inicial).
 | Decisão | Quem |
 |---|---|
 | JavaScript; contas pessoais; login por usuário (cada um vê só o seu catálogo) | Felipe |
-| Entrega 15/12, tudo pronto até 14/12; roteiro curto para gravar | Felipe |
+| Entrega 15/12, tudo pronto até 14/12; roteiro curto; apresentação presencial (sem vídeo) | Felipe |
 | Aprovou design, plano e aplicação da migration em produção | Felipe |
 | Reescrever o autor dos commits (e-mail da Tradsul → noreply do GitHub) com force push | Felipe |
 | Promover o deploy `a8cfbc2` à produção após o incidente | Felipe autorizou |
@@ -68,7 +68,7 @@ Projeto novo (a `main` só tinha o commit inicial).
 - Commit `87cea8d` tem trailer "Claude Sonnet 5.5" (o resto usa Opus 5.5) — cosmético.
 
 ## NÃO verificado / pendências
-- **Exclusão confirmada em navegador real:** o navegador do app responde "Cancelar" a `confirm()`; só o caminho de cancelar foi testado ao vivo. A exclusão em si está coberta por testes automatizados e será mostrada no vídeo (faça no seu navegador).
+- **Exclusão confirmada em navegador real:** o navegador do app responde "Cancelar" a `confirm()`; só o caminho de cancelar foi testado ao vivo. A exclusão em si está coberta por testes automatizados e será feita ao vivo na apresentação (no seu navegador).
 - **Auditoria parcial:** perfil quick; 2 áreas adiadas (ciclo de vida de conta/sessão do Supabase Auth; custo de requisições sem login). Nada de código do alvo foi executado pela auditoria (sem sandbox no Windows). A auditoria não foi re-rodada após `8d9ea6c`/`5bb3359`; as correções foram verificadas por teste e por cabeçalhos na prévia.
 - **Hardening sugerido (não feito):** fixar actions por SHA e limitar `SONAR_TOKEN` ao passo do Sonar; grant de UPDATE por coluna (hoje o dono pode mudar `criado_em` dos próprios títulos via PostgREST direto); limite de `pagina` e de tamanho de `titulo` no servidor; CSP completa no site.
 - **Configurações do responsável:** conferir no GitHub "Send secrets to workflows from fork pull requests" desligado; conferir Site URL/Redirect URLs do Supabase Auth (não usados hoje, pois a confirmação de e-mail está desligada).
