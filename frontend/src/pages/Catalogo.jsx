@@ -30,7 +30,7 @@ export default function Catalogo() {
       .catch((e) => {
         if (req !== ultimaReq.current) return;
         if (e.status === 401) supabase.auth.signOut();
-        else setErro(e.mensagem || 'Erro inesperado');
+        else setErro(e.campos?.[0]?.mensagem || e.mensagem || 'Erro inesperado');
       })
       .finally(() => { if (req === ultimaReq.current) setCarregando(false); });
   }, [estado, versao]);

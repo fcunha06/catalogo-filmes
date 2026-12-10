@@ -12,3 +12,6 @@ export const ROTULOS = {
   nao_assistido: 'Não assistido', assistindo: 'Assistindo', assistido: 'Assistido',
   titulo: 'Título', ano: 'Ano', avaliacao: 'Avaliação', criado_em: 'Adicionado em',
 };
+
+export const ANO_MIN = 1888;
+export const anoMaximo = () => new Date().getFullYear() + 5;

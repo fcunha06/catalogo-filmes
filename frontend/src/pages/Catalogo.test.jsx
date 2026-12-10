@@ -130,6 +130,12 @@ test('erro da API → role="alert"', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Erro interno');
 });
 
+test('400 de filtro → mostra a mensagem específica do campo', async () => {
+  listarTitulos.mockRejectedValue(new ApiError(400, 'Dados inválidos', [{ campo: 'anoMin', mensagem: 'Ano mínimo não pode ser maior que o ano máximo' }]));
+  render(<Catalogo />);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Ano mínimo não pode ser maior que o ano máximo');
+});
+
 test('ApiError 401 → signOut', async () => {
   listarTitulos.mockRejectedValue(new ApiError(401, 'Sessão expirada'));
   render(<Catalogo />);

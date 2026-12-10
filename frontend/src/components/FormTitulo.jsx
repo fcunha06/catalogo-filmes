@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { TIPOS, GENEROS, SITUACOES, ROTULOS } from '../dominio';
+import { TIPOS, GENEROS, SITUACOES, ROTULOS, ANO_MIN, anoMaximo } from '../dominio';
 
-const ANO_MIN = 1888;
 const CAMPOS = ['titulo', 'tipo', 'genero', 'ano', 'avaliacao', 'situacao'];
 
 function validar({ titulo, ano }) {
   const e = {};
   if (!titulo.trim()) e.titulo = 'Informe o título';
   if (ano === '') e.ano = 'Informe o ano';
-  else if (!Number.isInteger(Number(ano)) || Number(ano) < ANO_MIN || Number(ano) > new Date().getFullYear() + 5) e.ano = 'Ano inválido';
+  else if (!Number.isInteger(Number(ano)) || Number(ano) < ANO_MIN || Number(ano) > anoMaximo()) e.ano = 'Ano inválido';
   return e;
 }
 
