@@ -9,4 +9,7 @@ if (!teste && (!url || !chave)) {
 }
 
 // Só a anon key vai para o front; o acesso real é decidido no servidor/RLS.
-export const supabase = createClient(url || 'http://localhost:54321', chave || 'anon-key-teste');
+// Só e-mail+senha: sem sessão vinda da URL (evita login CSRF/troca de sessão).
+export const supabase = createClient(url || 'http://localhost:54321', chave || 'anon-key-teste', {
+  auth: { detectSessionInUrl: false, flowType: 'pkce' },
+});
