@@ -1,60 +1,66 @@
-# Roteiro de gravação – Catálogo de Filmes e Séries | Felipe Ferreira
+# Roteiro de apresentação presencial – Catálogo de Filmes e Séries | Felipe Ferreira
 
-**Duração total:** cerca de 3min40s (limite: 3 a 4 minutos)
-**Slides:** `docs/apresentacao/catalogo.pptx` (9 slides; as falas abaixo também estão nas anotações de cada slide)
+**Duração:** cerca de 4 minutos + perguntas
+**Slides:** `docs/apresentacao/catalogo.pptx` (9 slides; as falas abaixo também estão nas anotações de cada slide — use o "Modo de exibição do apresentador" do PowerPoint para lê-las)
 
-## Antes de gravar
+## Antes de apresentar (no dia)
 
-- [ ] Fazer login no site com a **conta de teste**: https://catalogo-filmes-eta-one.vercel.app
-- [ ] Ter **cerca de 14 títulos** cadastrados (para aparecerem 3 páginas com 5 por página).
-- [ ] Deixar abertas, nesta ordem, as abas: **site**, **SonarCloud** (https://sonarcloud.io/project/overview?id=fcunha06_catalogo-filmes), **GitHub Actions** (https://github.com/fcunha06/catalogo-filmes/actions) e os **slides** em modo apresentação.
-- [ ] Ter uma **segunda conta de teste** (outro usuário) pronta numa janela anônima, se for mostrar a cena de segurança.
-- [ ] Fechar notificações (Windows: modo "Não incomodar"), e-mail e mensageiros.
-- [ ] Zoom do navegador entre **100% e 110%**.
-- [ ] Testar o microfone: gravar 5 segundos e ouvir.
+- [ ] Abrir o site e **entrar com a conta de teste** antes de começar: https://catalogo-filmes-eta-one.vercel.app (assim você não digita senha na frente da turma).
+- [ ] Conferir que há **cerca de 14 títulos** (3 páginas com 5 por página).
+- [ ] Deixar abertas, nesta ordem, as abas: **site**, **SonarCloud** (https://sonarcloud.io/project/overview?id=fcunha06_catalogo-filmes), **GitHub** (https://github.com/fcunha06/catalogo-filmes) e os **slides**.
+- [ ] Testar o computador/projetor da sala: resolução, internet e se o navegador abre o site.
+- [ ] Zoom do navegador em **125%** (projetor: letras maiores).
+- [ ] Silenciar notificações (Windows: "Não incomodar").
+- [ ] Ter o `.pptx` também num pendrive ou e-mail, caso precise usar outro computador.
 - [ ] Nunca mostrar senha, `.env` ou chaves na tela.
 
-## Cenas
+## Roteiro
 
-| # | Tempo | O que mostrar na tela | Fala |
-|---|-------|------------------------|------|
-| 1 | 0:00–0:15 | Slide 1 (capa) | "Olá, eu sou o Felipe Ferreira. Este é o Catálogo de Filmes e Séries, um site para cadastrar e acompanhar o que você assiste. Vou mostrar como ele atende aos requisitos DBE2, BD2 e QSS." |
+| # | Tempo | Na tela | O que falar |
+|---|-------|---------|-------------|
+| 1 | 0:00–0:15 | Slide 1 (capa) | "Este é o Catálogo de Filmes e Séries, um site para cadastrar e acompanhar o que você assiste. Vou mostrar como ele atende aos requisitos DBE2, BD2 e QSS." |
 | 2 | 0:15–0:35 | Slide 2 (arquitetura) | "O front é React com Vite, publicado na Vercel. Ele chama uma API em Node.js com Express, que também roda na Vercel. Os dados ficam no Supabase, com Postgres e login. Cada usuário só vê os próprios títulos." |
-| 3 | 0:35–1:35 | **Site ao vivo – DBE2** (ver passos abaixo) | Falas nos passos abaixo. |
-| 4 | 1:35–2:30 | **Site ao vivo – BD2** (ver passos abaixo) | Falas nos passos abaixo. |
-| 5 | 2:30–3:00 | Aba do **SonarCloud**, depois slide 7 | "Agora o requisito QSS. O SonarCloud analisa o backend a cada envio de código. O Quality Gate passou, com nota A em segurança, confiabilidade e manutenibilidade. São zero vulnerabilidades, zero bugs e 97,4% de cobertura de testes." |
-| 6 | 3:00–3:25 | Slide 8; opcional: janela anônima com a outra conta | "Sobre segurança: o banco usa Row Level Security. Veja, com outra conta, a lista vem vazia: ela não enxerga os meus títulos. Sem login, a API responde 401. E são 131 testes automatizados rodando no GitHub Actions." |
-| 7 | 3:25–3:40 | Slide 9 (conclusão) | "Resumindo: DBE2, BD2 e QSS atendidos. Os links do site, do código no GitHub e do relatório do SonarCloud estão aqui. Obrigado!" |
+| 3 | 0:35–1:35 | **Site ao vivo – DBE2** | Passos abaixo. |
+| 4 | 1:35–2:30 | **Site ao vivo – BD2** | Passos abaixo. |
+| 5 | 2:30–3:00 | Aba do **SonarCloud**, depois slide 7 | "Requisito QSS: o SonarCloud analisa o backend a cada envio de código. O Quality Gate passou, com nota A em segurança, confiabilidade e manutenibilidade: zero vulnerabilidades, zero bugs e 97,4% de cobertura de testes." |
+| 6 | 3:00–3:25 | Slide 8 | "Sobre segurança: o banco usa Row Level Security, então um usuário não enxerga nem altera os títulos de outro. Sem login, a API responde 401. E são 131 testes automatizados rodando no GitHub Actions a cada envio." |
+| 7 | 3:25–3:40 | Slide 9 (conclusão) | "Resumindo: DBE2, BD2 e QSS atendidos. Os links do site, do código e do relatório do SonarCloud estão aqui. Fico à disposição para perguntas." |
 
 ### Cena 3 – DBE2 ao vivo (0:35–1:35)
 
-| Tempo | O que fazer na tela | Fala |
-|-------|---------------------|------|
-| 0:35–0:45 | Mostrar a lista. Em "Por página", trocar para **5**. | "Primeiro, o DBE2. Esta é a consulta. Posso escolher quantos títulos aparecem por página: 5, 10, 20 ou 50." |
-| 0:45–0:55 | Clicar em **Próxima** até "Página 2 de 3", depois em **Anterior**. | "Aqui embaixo eu navego entre as páginas. A paginação é feita no servidor." |
-| 0:55–1:10 | Filtrar: Tipo **Filme**, Situação **Assistido**; depois escolher um Gênero e digitar um ano em "Ano de". | "Agora os filtros: por tipo, situação, gênero e faixa de ano. A lista atualiza na hora." |
-| 1:10–1:20 | Clicar no cabeçalho **Avaliação** (duas vezes, para inverter a ordem). | "Para ordenar, basta clicar na coluna. Um clique ordena de um jeito, outro clique inverte." |
-| 1:20–1:27 | Apontar para a **barra de endereço**; apertar F5. | "Repare que filtros, página e ordem ficam na URL. Se eu recarregar, tudo continua igual." |
-| 1:27–1:35 | Clicar em **Limpar filtros**. Digitar Ano de **2010** e Ano até **2000**. | "E se eu pedir um ano mínimo maior que o máximo, o site explica o erro em vez de quebrar." |
+| Na tela | O que falar |
+|---------|-------------|
+| Mostrar a lista. Em "Por página", trocar para **5**. | "Esta é a consulta. Posso escolher quantos títulos aparecem por página: 5, 10, 20 ou 50." |
+| Clicar em **Próxima** até "Página 2 de 3", depois em **Anterior**. | "Aqui navego entre as páginas. A paginação é feita no servidor: a API devolve só a página pedida." |
+| Filtrar: Tipo **Filme**, Situação **Assistido**, Gênero **Ficção científica**, "Ano de" **2000**. | "Agora os filtros: por tipo, situação, gênero e faixa de ano. A lista atualiza na hora." |
+| Clicar no cabeçalho **Avaliação** (duas vezes). | "Para ordenar, clico na coluna. Outro clique inverte a ordem." |
+| Apontar para a **barra de endereço**; apertar F5. | "Filtros, página e ordem ficam na URL. Se eu recarregar, tudo continua igual." |
+| Clicar em **Limpar filtros**. Digitar "Ano de" **2010** e "Ano até" **2000**. | "E se eu pedir um ano mínimo maior que o máximo, o site explica o erro em vez de quebrar." |
 
 ### Cena 4 – BD2 ao vivo (1:35–2:30)
 
-| Tempo | O que fazer na tela | Fala |
-|-------|---------------------|------|
-| 1:35–1:40 | Clicar em **Limpar filtros**. | "Agora o BD2: incluir, alterar e excluir." |
-| 1:40–1:55 | Clicar em **Novo título**. Preencher: título "Matrix", tipo Filme, gênero Ficção científica, ano 1999, avaliação 5, situação Assistido. Clicar em **Salvar**. | "Para incluir, clico em Novo título, preencho os dados e salvo. O título novo aparece no topo da lista." |
-| 1:55–2:10 | No título novo, clicar em **Editar**. Mudar a avaliação para **4** e a situação para **Assistindo**. Clicar em **Salvar**. | "Para alterar, clico em Editar. O formulário já vem preenchido. Mudo a avaliação e a situação, e salvo." |
-| 2:10–2:30 | No mesmo título, clicar em **Excluir**. Na confirmação, clicar em **OK**. Mostrar que ele sumiu da lista. | "E para excluir, clico em Excluir. O site pede confirmação antes de apagar. Confirmo, e o título sai da lista." |
+| Na tela | O que falar |
+|---------|-------------|
+| Clicar em **Limpar filtros**. | "Agora o BD2: incluir, alterar e excluir." |
+| **Novo título** → "Matrix", Filme, Ficção científica, 1999, avaliação 5, Assistido → **Salvar**. | "Para incluir, clico em Novo título, preencho e salvo. O título novo aparece no topo da lista." |
+| No Matrix, **Editar** → avaliação **4**, situação **Assistindo** → **Salvar**. | "Para alterar, clico em Editar. O formulário já vem preenchido. Mudo e salvo." |
+| No Matrix, **Excluir** → confirmar com **OK**. | "Para excluir, o site pede confirmação antes de apagar. Confirmo, e o título sai da lista." |
 
-> **Importante:** esta é a **única** parte do vídeo que mostra a exclusão (os slides não têm print dela). Faça você mesmo, no seu navegador, e exclua só o título que acabou de criar.
+> Exclua só o título que acabou de criar. Assim o catálogo volta a ter os mesmos 14 títulos.
 
-## Dicas de gravação
+## Plano B
 
-- Grave **uma tomada por cena**. Errou? Pare, respire e regrave só aquela cena; depois é só cortar e juntar.
-- Fale devagar. Se passar de 4 minutos, encurte as falas da cena 2 e da cena 6.
-- Mova o mouse com calma e pare o cursor sobre o que está explicando.
-- **Ferramentas sugeridas:**
-  - **OBS Studio** (gratuito): grava tela e microfone, bom para várias cenas.
-  - **Win + Alt + R** (Xbox Game Bar, já vem no Windows): grava a janela ativa.
-  - **Clipchamp** (já vem no Windows 11): para cortar e juntar as cenas no final.
-- Exporte em **1080p, MP4**.
+- **Sem internet ou site lento:** apresente pelos slides. Os slides 3 a 8 têm prints de cada requisito (paginação, filtros, inclusão, edição, SonarCloud e testes). A exclusão não tem print: explique que o botão Excluir pede confirmação antes de apagar.
+- **Deslogou:** entre de novo com a conta de teste longe do projetor (ou desligue a projeção por um instante).
+- **Erro ao salvar:** recarregue a página (F5) e tente de novo; se persistir, siga pelos slides.
+
+## Perguntas prováveis
+
+| Pergunta | Resposta curta |
+|----------|----------------|
+| Onde fica a paginação? | No servidor: a API recebe `pagina` e `tamanho` e o banco devolve só aquela faixa, com o total para calcular as páginas. |
+| Como um usuário não vê os dados do outro? | Row Level Security no Postgres: cada linha tem o dono, e o banco só libera as linhas do usuário logado. A API ainda filtra pelo usuário do token. |
+| E se alguém mandar dados inválidos direto na API? | A API valida tudo com zod e responde 400 com a mensagem de cada campo; o banco também tem regras (CHECK) como segunda barreira. |
+| O que o SonarCloud analisou? | O código do backend (`backend/src`), a cada envio ao GitHub, junto com a cobertura dos testes. |
+| E os "Dependency risks" que aparecem no SonarCloud? | São em ferramentas de teste (jest), que não vão para o site publicado. As dependências de produção têm 0 vulnerabilidades no `npm audit`. |
+| Quantos testes? | 131: 75 no backend (Jest + supertest) e 56 no front (Vitest + Testing Library). |
