@@ -1,7 +1,7 @@
 # Roteiro de apresentação presencial – Catálogo de Filmes e Séries | Felipe Ferreira
 
 **Duração:** cerca de 4 minutos + perguntas
-**Slides:** `docs/apresentacao/catalogo.pptx` (9 slides; as falas abaixo também estão nas anotações de cada slide — use o "Modo de exibição do apresentador" do PowerPoint para lê-las)
+**Slides:** `docs/apresentacao/catalogo.pptx` (10 slides; as falas abaixo também estão nas anotações de cada slide — use o "Modo de exibição do apresentador" do PowerPoint para lê-las)
 
 ## Antes de apresentar (no dia)
 
@@ -25,6 +25,7 @@
 | 5 | 2:30–3:00 | Aba do **SonarCloud**, depois slide 7 | "Requisito QSS: o SonarCloud analisa o backend a cada envio de código. O Quality Gate passou, com nota A em segurança, confiabilidade e manutenibilidade: zero vulnerabilidades, zero bugs e 97,4% de cobertura de testes." |
 | 6 | 3:00–3:25 | Slide 8 | "Sobre segurança: o banco usa Row Level Security, então um usuário não enxerga nem altera os títulos de outro. Sem login, a API responde 401. E são 131 testes automatizados rodando no GitHub Actions a cada envio." |
 | 7 | 3:25–3:40 | Slide 9 (conclusão) | "Resumindo: DBE2, BD2 e QSS atendidos. Os links do site, do código e do relatório do SonarCloud estão aqui. Fico à disposição para perguntas." |
+| 8 | 3:40 | Slide 10 (agradecimento) | "Obrigado pela atenção!" — deixar este slide na tela durante as perguntas. |
 
 ### Cena 3 – DBE2 ao vivo (0:35–1:35)
 
